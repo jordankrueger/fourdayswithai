@@ -35,3 +35,50 @@ import { site } from "../site.config";
     </ul>
   </details>
 </footer>
+
+<style>
+  .site-footer {
+    width: 100%;
+    max-width: none;
+    margin: 0;
+    padding: clamp(2.5rem, 6vw, 4rem) 1rem 2.5rem;
+    background: #14152a;
+    color: #c7cad8;
+  }
+  .site-footer__inner {
+    width: min(100% - 1rem, 980px);
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: 2fr 1fr;
+    gap: 2.5rem;
+  }
+  @media (max-width: 640px) {
+    .site-footer__inner { grid-template-columns: 1fr; gap: 1.75rem; }
+  }
+  .site-footer h3 { color: #fff; margin: 0 0 0.5rem; font-size: 1.25rem; }
+  .site-footer h4 {
+    color: #fff; margin: 1.25rem 0 0.35rem; font-size: 0.78rem;
+    letter-spacing: 0.08em; text-transform: uppercase;
+  }
+  .site-footer h4:first-of-type { margin-top: 0; }
+  .site-footer p { margin: 0.25rem 0; font-size: 0.95rem; }
+  .site-footer a { color: #fff; }
+  .site-footer .license { color: #9aa0b6; font-size: 0.85rem; margin-top: 0.75rem; }
+  .site-footer .privacy {
+    width: min(100% - 1rem, 980px);
+    margin: 2rem auto 0;
+    padding-top: 1.25rem;
+    border-top: 1px solid rgba(255, 255, 255, 0.12);
+    color: #9aa0b6;
+    font-size: 0.85rem;
+  }
+  .site-footer .credits {
+    width: min(100% - 1rem, 980px);
+    margin: 0.75rem auto 0;
+    color: #9aa0b6;
+    font-size: 0.85rem;
+  }
+  .site-footer .credits summary { cursor: pointer; }
+  .site-footer .credits ul { margin: 0.5rem 0 0; padding-left: 1.1rem; }
+  .site-footer .credits li { margin: 0.2rem 0; }
+</style>

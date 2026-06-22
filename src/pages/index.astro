@@ -133,8 +133,9 @@ const benefits = [
       </div>
     </section>
 
-    <section class="band">
+    <section class="band band--alt">
       <div class="wrap">
+        <h2 class="center">Spread the word</h2>
         <div class="grid4">
           <div>
             <h3>Copy or remix this site</h3>
@@ -162,7 +163,7 @@ const benefits = [
       </div>
     </section>
 
-    <section class="band band--alt">
+    <section class="band">
       <div class="wrap presentation">
         <img src="/assets/image02.jpg" alt="Four-day workweek proposal presentation preview" loading="lazy" width="640" height="360" />
         <div>
@@ -217,10 +218,12 @@ const benefits = [
     box-shadow: 0 30px 80px rgba(27, 27, 47, 0.28);
   }
   .hero h1 {
+    color: #fff;             /* override base.css dark heading on the image */
     margin: 0.4rem 0 1rem;
     font-size: clamp(2rem, 5vw, 3.4rem);
     line-height: 1.1;
     max-width: 18ch;
+    text-shadow: 0 2px 18px rgba(10, 12, 30, 0.45);
   }
   .hero__lede { font-size: clamp(1.05rem, 2.2vw, 1.35rem); max-width: 46ch; color: #f1f2fb; }
 
@@ -230,7 +233,8 @@ const benefits = [
   .band { padding: clamp(2.5rem, 7vw, 5rem) 0; }
   .band--alt { background: #f4f5fb; }
   .band--accent { background: var(--accent); color: #fff; }
-  .band--accent .eyebrow { color: #c7c9f5; }
+  .band--accent h2, .band--accent h3 { color: #fff; }  /* override base.css dark headings on purple */
+  .band--accent .eyebrow { color: #d8d9fb; }
   .band--accent .lede { color: #eef0ff; }
 
   .eyebrow {
@@ -271,11 +275,21 @@ const benefits = [
   .steps { margin: 1.5rem 0 0; padding-left: 1.2rem; display: grid; gap: 0.85rem; }
   .steps li { padding-left: 0.4rem; }
 
-  .grid4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1.5rem; }
+  .grid4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1.25rem; margin-top: 1.75rem; }
   @media (max-width: 820px) { .grid4 { grid-template-columns: 1fr 1fr; } }
   @media (max-width: 520px) { .grid4 { grid-template-columns: 1fr; } }
-  .grid4 h3 { font-size: 1.1rem; margin: 0 0 0.4rem; }
-  .shares { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 0.5rem; font-weight: 700; }
+  .grid4 > div {
+    background: #fff; border: 1px solid #e6e8f0; border-radius: 14px;
+    padding: 1.4rem 1.3rem; box-shadow: 0 10px 26px rgba(27, 27, 47, 0.05);
+    display: flex; flex-direction: column;
+  }
+  .grid4 h3 { font-size: 1.05rem; margin: 0 0 0.5rem; }
+  .grid4 p { font-size: 0.95rem; }
+  .shares { display: flex; flex-wrap: wrap; gap: 0.6rem; margin-top: auto; padding-top: 0.75rem; }
+  .shares a {
+    padding: 0.35rem 0.7rem; border: 1px solid var(--accent); border-radius: 999px;
+    font-size: 0.85rem; font-weight: 700; text-decoration: none;
+  }
 
   .presentation { display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; align-items: center; }
   @media (max-width: 820px) { .presentation { grid-template-columns: 1fr; } }
