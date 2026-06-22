@@ -1,19 +1,297 @@
 ---
-import ContactForm from "../components/ContactForm.astro";
-import Bio from "../components/sections/Bio.astro";
-import CTA from "../components/sections/CTA.astro";
-import Hero from "../components/sections/Hero.astro";
-import Links from "../components/sections/Links.astro";
 import BaseLayout from "../layouts/BaseLayout.astro";
-import { site } from "../site.config";
+
+const shareText = encodeURIComponent(
+  "I totally support this — using AI efficiency to win a four-day week instead of more work:",
+);
+const shareUrl = "https://fourdayswithai.com/";
+const share = {
+  bluesky: `https://bsky.app/intent/compose?text=${shareText}%20${encodeURIComponent(shareUrl)}`,
+  twitter: `https://twitter.com/intent/tweet?text=${shareText}&url=${encodeURIComponent(shareUrl)}`,
+  facebook: `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(shareUrl)}`,
+  linkedin: `https://www.linkedin.com/shareArticle?mini=true&url=${encodeURIComponent(shareUrl)}`,
+};
+
+const evidence = [
+  {
+    eyebrow: "Lots of companies make 4-day weeks permanent",
+    title: "UK four-day pilot (2023)",
+    stat: "39% drop in stress, 71% lower burnout; revenue steady.",
+    href: "https://autonomy.work/portfolio/uk4dwpilotresults",
+    img: "/assets/image01.jpg",
+    alt: "Happy office workers with Macs",
+  },
+  {
+    eyebrow: "Studies in many different economies",
+    title: "Global 4-Day Week trials",
+    stat: "64% burnout reduction, 63% easier hiring, 36% higher revenue YoY.",
+    href: "https://www.4dayweek.com/research",
+    img: "/assets/image03.jpg",
+    alt: "Man looking at a MacBook in an office",
+  },
+  {
+    eyebrow: "Momentum is building among employers",
+    title: "APA “Work in America” 2024",
+    stat: "22% of U.S. employees already offered a four-day week, up from 14% in 2022.",
+    href: "https://www.apa.org/monitor/2025/01/rise-of-4-day-workweek",
+    img: "/assets/image06.jpg",
+    alt: "Office building partially lit from the inside",
+  },
+];
+
+const steps = [
+  ["Run a two-week AI time audit.", "Log “old way vs AI way” minutes right inside Slack/Teams."],
+  ["Bank 50% as time.", "For every eight hours saved, give four back—piloting “AI Fridays.”"],
+  ["Lock quotas to last quarter's numbers.", "No creeping targets for six months."],
+  ["Review after six months.", "Compare revenue, quality metrics, and turnover."],
+  ["Formalize a 32-hour week.", "If numbers hold, lock it in and publicize the win."],
+];
+
+const benefits = [
+  ["Talent magnet.", "A 32-hour job posting draws more qualified applicants faster."],
+  ["Better focus.", "Rested teams spend less time context-switching and fixing mistakes."],
+  ["Burnout costs real money.", "Recruiting and ramp-up for new employees can wipe out any “extra output” from overworking current ones."],
+  ["Carbon win.", "One less commute day cuts emissions with zero new tech required."],
+];
 ---
 
 <BaseLayout>
-  <main class="site-shell">
-    <Hero />
-    {site.bio && <Bio />}
-    {site.links?.length ? <Links /> : null}
-    {site.cta && <CTA />}
-    {site.form?.enabled && <ContactForm />}
+  <header class="hero">
+    <div class="hero__card">
+      <p class="eyebrow eyebrow--light">Four Days with AI</p>
+      <h1>Let automation buy us more time off for rest and rejuvenation.</h1>
+      <p class="hero__lede">
+        An evidence-packed case for using AI efficiency to shorten the workweek rather than expand
+        the workload.
+      </p>
+    </div>
+  </header>
+
+  <main>
+    <section class="band">
+      <div class="wrap">
+        <p class="eyebrow">AI's Quick Wins</p>
+        <h2>Embrace AI's Dividend, Not Its Deadline</h2>
+        <ul class="checks">
+          <li><strong>Cutting task time:</strong> Writing marketing copy, drafting code, and scrubbing data now take minutes instead of hours.</li>
+          <li><strong>Reducing mistakes:</strong> Fewer errors mean less time spent fixing and re-doing work.</li>
+          <li><strong>Speeding up development:</strong> Updates that once took a week can reach a solid draft before lunch.</li>
+        </ul>
+        <p class="callout">
+          Translate those hours into permanent Fridays off—don't let them turn into bigger OKRs.
+        </p>
+        <p class="muted">Let's dig into the data…</p>
+      </div>
+    </section>
+
+    <section class="band band--alt">
+      <div class="wrap">
+        <h2 class="center">The data: a four-day week works</h2>
+        <div class="cards">
+          {evidence.map((e) => (
+            <article class="card">
+              <img src={e.img} alt={e.alt} loading="lazy" width="640" height="427" />
+              <div class="card__body">
+                <p class="eyebrow">{e.eyebrow}</p>
+                <h3>{e.title}</h3>
+                <p>{e.stat}</p>
+                <a class="btn" href={e.href} target="_blank" rel="noopener">Read more</a>
+              </div>
+            </article>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <section class="band">
+      <div class="wrap">
+        <p class="eyebrow">How your company can get ahead with a four-day week</p>
+        <h2>Why time off beats piling on more work</h2>
+        <ul class="checks">
+          {benefits.map(([h, b]) => (<li><strong>{h}</strong> {b}</li>))}
+        </ul>
+      </div>
+    </section>
+
+    <section class="band band--alt">
+      <div class="wrap">
+        <p class="eyebrow">Implementation is easier than you think</p>
+        <h2>A practical path to a 4-Days with AI policy</h2>
+        <ol class="steps">
+          {steps.map(([h, b]) => (<li><strong>{h}</strong> {b}</li>))}
+        </ol>
+      </div>
+    </section>
+
+    <section class="band band--accent">
+      <div class="wrap">
+        <h2>Takeaway &amp; next steps</h2>
+        <p class="lede">
+          AI promises freedom from drudge work. Let's cash that promise in the form of genuine free
+          time—before the old habits of hustle reclaim the gain.
+        </p>
+      </div>
+    </section>
+
+    <section class="band">
+      <div class="wrap">
+        <div class="grid4">
+          <div>
+            <h3>Copy or remix this site</h3>
+            <p class="muted">Attribution welcome, not required. Four Days with AI by Jordan Krueger is marked CC0 1.0. Website images are licensed separately (credits in the footer).</p>
+          </div>
+          <div>
+            <h3>Join the conversation</h3>
+            <p class="muted">Use #4DayWithAI on Bluesky, Mastodon, and LinkedIn to talk about your experiences with a four-day work week.</p>
+          </div>
+          <div>
+            <h3>Share your pilot data</h3>
+            <p class="muted">Email <a href="mailto:hello@fourdayswithai.com">hello@fourdayswithai.com</a> for a short guest feature.</p>
+          </div>
+          <div>
+            <h3>Refer others</h3>
+            <p class="muted">Be sure to share this page with friends and coworkers.</p>
+            <p class="shares">
+              <a href={share.bluesky} target="_blank" rel="noopener">Bluesky</a>
+              <a href={share.twitter} target="_blank" rel="noopener">X</a>
+              <a href={share.facebook} target="_blank" rel="noopener">Facebook</a>
+              <a href={share.linkedin} target="_blank" rel="noopener">LinkedIn</a>
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="band band--alt">
+      <div class="wrap presentation">
+        <img src="/assets/image02.jpg" alt="Four-day workweek proposal presentation preview" loading="lazy" width="640" height="360" />
+        <div>
+          <p class="eyebrow">Remix &amp; utilize a presentation</p>
+          <h2>Take it to your leadership</h2>
+          <p>Check out this presentation/proposal you can remix and use with your own company's leadership.</p>
+          <a class="btn" href="https://gamma.app/docs/Proposal-for-a-Four-Day-Workweek-Pilot-Enhancing-Productivity-and-83vi0ihx7qk7j1n" target="_blank" rel="noopener">Open the proposal</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="band band--accent" id="signup">
+      <div class="wrap narrow center">
+        <p class="eyebrow eyebrow--light">Stay informed</p>
+        <h2>Receive email updates</h2>
+        <p class="lede">
+          Want to learn more about the four-day work week movement, or just stay aware of new
+          updates? Add your email below—it's easy to unsubscribe, we'll never share your address,
+          and we won't send more than one email a week.
+        </p>
+        <form class="signup" method="POST" action="/api/submit">
+          <input type="hidden" name="_site" value="fourdayswithai.com" />
+          <input type="hidden" name="_topic" value="newsletter" />
+          <input type="hidden" name="message" value="Newsletter signup from fourdayswithai.com" />
+          <input type="email" name="email" placeholder="you@example.com" autocomplete="email" required aria-label="Email address" />
+          <button class="btn" type="submit">Subscribe</button>
+        </form>
+      </div>
+    </section>
   </main>
 </BaseLayout>
+
+<style>
+  .hero {
+    display: block;          /* override base.css global .hero grid */
+    min-height: 0;
+    background:
+      radial-gradient(1200px 500px at 50% -10%, #d9dcf5 0%, #eef0fb 45%, #f6f7fc 100%);
+    padding: clamp(2rem, 6vw, 5rem) 1rem clamp(3rem, 8vw, 6rem);
+  }
+  .hero__card {
+    position: relative;
+    max-width: 980px;
+    margin: 0 auto;
+    padding: clamp(2.5rem, 6vw, 5rem) clamp(1.5rem, 5vw, 4rem);
+    border-radius: 22px;
+    color: #fff;
+    background-image: linear-gradient(180deg, rgba(20, 22, 45, 0.45), rgba(20, 22, 45, 0.65)),
+      url("/assets/bg.jpg");
+    background-size: cover;
+    background-position: center;
+    box-shadow: 0 30px 80px rgba(27, 27, 47, 0.28);
+  }
+  .hero h1 {
+    margin: 0.4rem 0 1rem;
+    font-size: clamp(2rem, 5vw, 3.4rem);
+    line-height: 1.1;
+    max-width: 18ch;
+  }
+  .hero__lede { font-size: clamp(1.05rem, 2.2vw, 1.35rem); max-width: 46ch; color: #f1f2fb; }
+
+  .wrap { width: min(100% - 2rem, 980px); margin: 0 auto; }
+  .wrap.narrow { max-width: 680px; }
+  .center { text-align: center; }
+  .band { padding: clamp(2.5rem, 7vw, 5rem) 0; }
+  .band--alt { background: #f4f5fb; }
+  .band--accent { background: var(--accent); color: #fff; }
+  .band--accent .eyebrow { color: #c7c9f5; }
+  .band--accent .lede { color: #eef0ff; }
+
+  .eyebrow {
+    margin: 0 0 0.5rem;
+    color: var(--accent);
+    font-size: 0.78rem;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+  .eyebrow--light { color: #d6d8f7; }
+  h2 { font-size: clamp(1.6rem, 3.4vw, 2.4rem); line-height: 1.15; margin: 0 0 1rem; }
+  .lede { font-size: 1.2rem; }
+  .muted { color: #6b7280; }
+
+  .checks { list-style: none; padding: 0; margin: 1.25rem 0 0; display: grid; gap: 0.85rem; }
+  .checks li { padding-left: 1.6rem; position: relative; }
+  .checks li::before {
+    content: "✓"; position: absolute; left: 0; top: 0;
+    color: var(--accent); font-weight: 800;
+  }
+  .callout {
+    margin-top: 1.5rem; padding: 1rem 1.25rem; border-left: 4px solid var(--accent);
+    background: rgba(79, 70, 229, 0.07); border-radius: 0 10px 10px 0; font-weight: 600;
+  }
+
+  .cards { display: grid; gap: 1.5rem; margin-top: 1.75rem; grid-template-columns: repeat(3, 1fr); }
+  @media (max-width: 820px) { .cards { grid-template-columns: 1fr; } }
+  .card {
+    background: #fff; border: 1px solid #e6e8f0; border-radius: 16px; overflow: hidden;
+    box-shadow: 0 12px 30px rgba(27, 27, 47, 0.06); display: flex; flex-direction: column;
+  }
+  .card img { width: 100%; height: 180px; object-fit: cover; }
+  .card__body { padding: 1.25rem 1.25rem 1.5rem; display: flex; flex-direction: column; gap: 0.5rem; flex: 1; }
+  .card__body h3 { margin: 0; font-size: 1.2rem; }
+  .card .btn { margin-top: auto; }
+
+  .steps { margin: 1.5rem 0 0; padding-left: 1.2rem; display: grid; gap: 0.85rem; }
+  .steps li { padding-left: 0.4rem; }
+
+  .grid4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1.5rem; }
+  @media (max-width: 820px) { .grid4 { grid-template-columns: 1fr 1fr; } }
+  @media (max-width: 520px) { .grid4 { grid-template-columns: 1fr; } }
+  .grid4 h3 { font-size: 1.1rem; margin: 0 0 0.4rem; }
+  .shares { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 0.5rem; font-weight: 700; }
+
+  .presentation { display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; align-items: center; }
+  @media (max-width: 820px) { .presentation { grid-template-columns: 1fr; } }
+  .presentation img { width: 100%; border-radius: 14px; border: 1px solid #e6e8f0; }
+
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; width: fit-content;
+    padding: 0.7rem 1.15rem; border-radius: 10px; background: var(--accent); color: #fff;
+    font-weight: 800; text-decoration: none; border: 1px solid var(--accent);
+  }
+  .band--accent .btn { background: #fff; color: var(--accent); }
+  .btn:hover { filter: brightness(0.96); }
+
+  .signup { display: flex; gap: 0.6rem; margin-top: 1.5rem; justify-content: center; flex-wrap: wrap; }
+  .signup input[type="email"] {
+    flex: 1; min-width: 240px; max-width: 360px; padding: 0.75rem 0.9rem;
+    border-radius: 10px; border: 1px solid #cdd0e0; font-size: 1rem;
+  }
+</style>
