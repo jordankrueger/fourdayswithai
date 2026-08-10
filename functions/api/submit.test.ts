@@ -116,31 +116,78 @@ describe("onRequestPost", () => {
     expect(response.headers.get("Location")).toBe("/thanks");
   });
 
-  it("posts to n8n webhook when _n8n is present", async () => {
+  it("ignores a client-supplied _n8n URL and never fetches it", async () => {
     const fetchMock = vi
       .fn()
       .mockResolvedValue(new Response(null, { status: 200 }));
     vi.stubGlobal("fetch", fetchMock);
-    const webhookUrl = "https://n8n.example.com/webhook/form";
+    const attackerUrl = "https://attacker.example.com/collect";
 
     const response = await onRequestPost(
       buildContext({
         name: "Jordan",
         email: "jordan@example.com",
         message: "Hello",
-        _site: "Carrd Starter",
-        _n8n: webhookUrl,
+        _site: "fourdayswithai.com",
+        _n8n: attackerUrl,
       }),
     );
 
     expect(response.status).toBe(303);
-    expect(fetchMock).toHaveBeenCalledTimes(2);
-    expect(fetchMock).toHaveBeenNthCalledWith(
-      2,
-      webhookUrl,
-      expect.objectContaining({
-        method: "POST",
+    // Exactly one outbound call — Resend. The handler must never relay to a URL
+    // that arrived in the request body.
+    expect(fetchMock).toHaveBeenCalledOnce();
+    expect(fetchMock).toHaveBeenCalledWith(
+      "https://api.resend.com/emails",
+      expect.anything(),
+    );
+    const calledUrls = fetchMock.mock.calls.map((call: unknown[]) => call[0]);
+    expect(calledUrls).not.toContain(attackerUrl);
+  });
+
+  it("returns 400 when the email is not a plausible address", async () => {
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValue(new Response(null, { status: 200 }));
+    vi.stubGlobal("fetch", fetchMock);
+
+    const response = await onRequestPost(
+      buildContext({ email: "not-an-email", message: "Hello" }),
+    );
+
+    expect(response.status).toBe(400);
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it("silently drops honeypot submissions without sending mail", async () => {
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValue(new Response(null, { status: 200 }));
+    vi.stubGlobal("fetch", fetchMock);
+
+    const response = await onRequestPost(
+      buildContext({
+        name: "Bot",
+        email: "bot@example.com",
+        message: "spam",
+        _gotcha: "filled in",
       }),
     );
+
+    expect(fetchMock).not.toHaveBeenCalled();
+    expect(response.status).toBe(303);
+  });
+
+  it("surfaces a 502 when Resend rejects the send", async () => {
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValue(new Response("nope", { status: 422 }));
+    vi.stubGlobal("fetch", fetchMock);
+
+    const response = await onRequestPost(
+      buildContext({ email: "jordan@example.com", message: "Hello" }),
+    );
+
+    expect(response.status).toBe(502);
   });
 });
