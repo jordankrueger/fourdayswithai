@@ -36,22 +36,30 @@ Sections render only when their config key is present, so a minimal site is just
 
 ## Forms
 
-When `form.enabled` is true, `ContactForm.astro` renders a form that POSTs to the
-Cloudflare Pages Function at `functions/api/submit.ts`. That function:
+`functions/api/submit.ts` is a Cloudflare Pages Function with two branches.
 
-1. Validates `email` + `message`.
-2. Sends an email via the **Resend** API.
-3. Optionally forwards the raw fields to an n8n webhook (hidden `_n8n` field), best-effort.
-4. Redirects (303) to `/thanks`.
+**Contact form** (`form.enabled`, `ContactForm.astro`): validates `email` + `message`, sends via
+**Resend**, redirects (303) to `/thanks`. A failed send is logged (`wrangler pages deployment tail`)
+and answers 502. Needs `RESEND_API_KEY`, `FORM_TO`, `FORM_FROM`.
 
-### Required Pages environment variables (set per-site at deploy, never committed)
+**Newsletter signup** (form action `/api/submit?_topic=newsletter`): double opt-in through
+`functions/_shared/listmonk-signup.js` (copied from jordankrueger/jobseekersunion, see its header).
+Flow: same-Origin + urlencoded + 4 KB cap, hostname allow-list, honeypot `_gotcha` (any non-empty
+value, repeats included, is a bot: 303 `/thanks`, nothing else), then create the subscriber with
+`lists: []`, attach list 8 via `PUT /api/subscribers/lists` (status `""`), and send one branded
+transactional confirmation by `subscriber_email`. An already-pending address gets no second
+message. Never uses `/api/public/subscription` (Listmonk v6 would send the shared opt-in email).
+List/sender settings live in `functions/_shared/fourdays-config.js`; the email is
+`email/fourdays-confirmation.html` (the Listmonk transactional template).
 
-- `RESEND_API_KEY` — Resend API key for the account that owns the verified sender domain.
-- `FORM_TO` — destination inbox (e.g. `jordan@jordankrueger.com`).
-- `FORM_FROM` — a verified Resend sender address for this domain.
+### Pages environment variables (set per-site at deploy, never committed)
 
-A failed Resend send is logged (visible via `wrangler pages deployment tail`) but does not
-error the visitor's submission.
+- `RESEND_API_KEY`, `FORM_TO`, `FORM_FROM` — contact form.
+- `FOURDAYS_LISTMONK_API_TOKEN` (secret) — Listmonk API user `fourdays-signup`.
+- `FOURDAYS_CONFIRMATION_TEMPLATE_ID` — Listmonk transactional template id.
+- `FOURDAYS_ALLOWED_HOSTS` — `fourdayswithai.com,www.fourdayswithai.com`.
+
+Any missing newsletter binding answers 503 and does nothing.
 
 ## Deploy (Cloudflare Pages)
 
