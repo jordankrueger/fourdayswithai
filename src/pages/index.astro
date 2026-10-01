@@ -184,10 +184,7 @@ const benefits = [
           updates? Add your email below—it's easy to unsubscribe, we'll never share your address,
           and we won't send more than one email a week.
         </p>
-        <form class="signup" method="POST" action="/api/submit">
-          <input type="hidden" name="_site" value="fourdayswithai.com" />
-          <input type="hidden" name="_topic" value="newsletter" />
-          <input type="hidden" name="message" value="Newsletter signup from fourdayswithai.com" />
+        <form class="signup" method="POST" action="/api/submit?_topic=newsletter">
           <div class="form-hp" aria-hidden="true">
             <label>
               Leave this field empty
