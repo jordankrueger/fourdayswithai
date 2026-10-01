@@ -1,10 +1,14 @@
+import { formEmail, readForm, redirect as signupRedirect, reply as signupReply, signup } from "../_shared/listmonk-signup.js";
+import { fourdaysConfig } from "../_shared/fourdays-config.js";
+
 export interface Env {
   RESEND_API_KEY: string;
   FORM_TO: string;
   FORM_FROM: string;
-  // Newsletter (Listmonk) — optional; only needed for sites with a newsletter signup.
-  LISTMONK_URL?: string; // e.g. https://newsletter.campaign.help
-  LISTMONK_LIST_UUID?: string; // the target list's UUID
+  // Newsletter signup (see functions/_shared/fourdays-config.js). Any missing -> 503.
+  FOURDAYS_LISTMONK_API_TOKEN?: string; // secret
+  FOURDAYS_CONFIRMATION_TEMPLATE_ID?: string;
+  FOURDAYS_ALLOWED_HOSTS?: string; // comma-separated hostnames
 }
 
 interface PagesFunctionContext {
@@ -28,8 +32,42 @@ function looksLikeEmail(value: string): boolean {
 const redirect = (to: string) =>
   new Response(null, { status: 303, headers: { Location: to } });
 
+const unavailable = () =>
+  signupReply("We could not complete your signup. Please return to the form and try again.", 503);
+
+// Newsletter signup: double opt-in through the shared helper. Selected by the form's action
+// (`/api/submit?_topic=newsletter`) so the body can be size-capped before it is read.
+async function newsletter(context: PagesFunctionContext) {
+  const config = fourdaysConfig(context.env);
+  if (!config) return unavailable();
+  if (!config.hosts.includes(new URL(context.request.url).hostname))
+    return signupReply("Please subscribe at fourdayswithai.com.", 404);
+  const { form, error } = await readForm(context.request);
+  if (error) return error;
+  // Honeypot: any filled value (including repeats) is a bot. Same answer as a real signup.
+  if (form!.getAll("_gotcha").some((v) => v.trim())) return signupRedirect("/thanks");
+  const email = formEmail(form!);
+  if (!email) return signupReply("Please enter a valid email address.", 400);
+  try {
+    const outcome = await signup(email, config.signup);
+    if (outcome === "unsubscribed")
+      return signupReply(
+        "We could not reactivate this subscription. Please email hello@jobseekersunion.org for help.",
+        409,
+      );
+    return signupRedirect("/thanks");
+  } catch (err) {
+    // Step and status only: never log the address or the token.
+    const e = err as Error;
+    console.error("Newsletter signup service unavailable:", e?.name, e?.message);
+    return unavailable();
+  }
+}
+
 export const onRequestPost = async (context: PagesFunctionContext) => {
   const { env } = context;
+  if (new URL(context.request.url).searchParams.get("_topic") === "newsletter")
+    return newsletter(context);
 
   let formData: FormData;
   try {
@@ -48,35 +86,9 @@ export const onRequestPost = async (context: PagesFunctionContext) => {
   const email = fieldValue(formData, "email", MAX_EMAIL);
   const message = fieldValue(formData, "message", MAX_MESSAGE);
   const site = fieldValue(formData, "_site", 100);
-  const topic = fieldValue(formData, "_topic", 100);
 
   if (!looksLikeEmail(email)) {
     return new Response("Invalid submission", { status: 400 });
-  }
-
-  // Newsletter signup → Listmonk public (double opt-in) subscription.
-  // The Listmonk URL comes from an env binding, never from the request.
-  if (topic === "newsletter") {
-    if (!env.LISTMONK_URL || !env.LISTMONK_LIST_UUID) {
-      console.error("Listmonk env bindings missing — cannot subscribe");
-      return new Response("Signup temporarily unavailable", { status: 500 });
-    }
-    const sub = await fetch(`${env.LISTMONK_URL}/api/public/subscription`, {
-      method: "POST",
-      headers: { "content-type": "application/json" },
-      body: JSON.stringify({
-        email,
-        name: name || undefined,
-        list_uuids: [env.LISTMONK_LIST_UUID],
-      }),
-    });
-    if (!sub.ok) {
-      console.error(
-        `Listmonk subscribe failed: ${sub.status} for _site=${site || "(none)"}`,
-      );
-    }
-    // Listmonk sends the confirmation email; send the visitor to /thanks regardless.
-    return redirect("/thanks");
   }
 
   // Contact form → email via Resend.

@@ -79,43 +79,6 @@ describe("onRequestPost", () => {
     expect(fetchMock).not.toHaveBeenCalled();
   });
 
-  it("subscribes to Listmonk (not Resend) for a newsletter signup", async () => {
-    const fetchMock = vi
-      .fn()
-      .mockResolvedValue(new Response(null, { status: 200 }));
-    vi.stubGlobal("fetch", fetchMock);
-
-    const response = await onRequestPost({
-      request: new Request("https://x/api/submit", {
-        method: "POST",
-        body: new URLSearchParams({
-          email: "fan@example.com",
-          _topic: "newsletter",
-          _site: "fourdayswithai.com",
-        }),
-        headers: { "content-type": "application/x-www-form-urlencoded" },
-      }),
-      env: {
-        ...env,
-        LISTMONK_URL: "https://newsletter.campaign.help",
-        LISTMONK_LIST_UUID: "list-uuid-123",
-      },
-    });
-
-    expect(fetchMock).toHaveBeenCalledOnce();
-    expect(fetchMock).toHaveBeenCalledWith(
-      "https://newsletter.campaign.help/api/public/subscription",
-      expect.objectContaining({ method: "POST" }),
-    );
-    const body = JSON.parse(fetchMock.mock.calls[0][1].body);
-    expect(body).toMatchObject({
-      email: "fan@example.com",
-      list_uuids: ["list-uuid-123"],
-    });
-    expect(response.status).toBe(303);
-    expect(response.headers.get("Location")).toBe("/thanks");
-  });
-
   it("ignores a client-supplied _n8n URL and never fetches it", async () => {
     const fetchMock = vi
       .fn()
