@@ -1,4 +1,7 @@
-# carrd-starter — agent notes
+# fourdayswithai.com — SUPERSEDED clone
+
+**Superseded 2026-10-01:** 4 Days with AI now lives in `side-hustle/jobseekersunion/sites/fourdayswithai`
+(deploy with `npm run deploy:fourdays` from that repo's root). Do not deploy from this folder.
 
 This is a **public personal template** (Jordan's `jordankrueger` account) cloned once per site to
 migrate Carrd one-pagers onto Cloudflare Pages.
